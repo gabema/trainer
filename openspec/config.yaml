@@ -53,3 +53,4 @@ context: |
 rules:
   tasks:
     - Each task should be completable in a single focused session
+skillsScope: project
