@@ -1,3 +1,11 @@
+# activity-filtering Specification
+
+## Purpose
+
+Defines how the Activities list is searched and filtered by text and date range, and how it loads further weeks through infinite scroll until the view is filled.
+
+## Requirements
+
 ### Requirement: Activities list text search matches activity type name, notes, amount, and location name
 The Activities page SHALL pass the loaded known-locations list to `ActivitySearchFilter.FilterBySearch`. `FilterBySearch` SHALL match when the activity's associated known-location name (looked up by `KnownLocationId`) contains the search term (case-insensitive). When an activity has no associated location or no matching location is found, the location name is treated as an empty string and produces no match. The search placeholder text SHALL read "Search by activity type, notes, amount, or location…".
 

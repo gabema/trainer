@@ -1,10 +1,10 @@
-# Spec Delta
+# spreadsheet-export Specification
 
 ## Purpose
 
 Lets users take their activity history out of the app as a flat CSV table that opens directly in Google Sheets or Microsoft Excel. It is a one-way export for analysis; the JSON export remains the backup and restore format.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Export offers a choice of JSON or CSV
 The home screen's Export action SHALL open an export dialog offering two formats: JSON, described as a full re-importable backup, and CSV, described as for spreadsheets. No file SHALL be downloaded until the user confirms the dialog.

@@ -1,3 +1,11 @@
+# app-version-footer Specification
+
+## Purpose
+
+Shows the build version, embedded at compile time, in a footer on the Home, Activities, and Calendar pages so users and maintainers can tell which release is running.
+
+## Requirements
+
 ### Requirement: Build version is embedded at compile time
 The application SHALL embed the build version string into the compiled WASM artifact via an MSBuild-generated C# constant so that the version is available without a runtime HTTP request or reflection. In CI/CD builds triggered by a GitHub Release, the release tag (with any leading `v` stripped) SHALL be passed as `$(InformationalVersion)` to the build.
 

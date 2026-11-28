@@ -1,3 +1,11 @@
+# storage-data-compatibility Specification
+
+## Purpose
+
+Keeps data written by the previous C# implementation readable by the Rust port, and the reverse, by preserving the storage layout, the exact JSON serialization, the legacy migration, and the export file format.
+
+## Requirements
+
 ### Requirement: Existing browser data remains readable after the port
 The Rust implementation SHALL read activity, activity type, known location, and active activity data previously written by the C# implementation without loss or transformation. A user who installed the app under the Blazor implementation SHALL see their complete history after updating, with no import step and no data migration prompt.
 

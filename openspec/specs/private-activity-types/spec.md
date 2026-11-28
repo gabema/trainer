@@ -1,3 +1,11 @@
+# private-activity-types Specification
+
+## Purpose
+
+Lets users mark activity types private so their activities are hidden from the Home screen and shown on the Activities and Calendar views only when a search matches the type, while staying available for entry.
+
+## Requirements
+
 ### Requirement: Activity type can be marked private
 The system SHALL allow users to mark an activity type as private via the activity type create/edit form. The `ActivityType` model SHALL include an `IsPrivate` boolean field defaulting to `false`.
 

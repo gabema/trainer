@@ -1,3 +1,11 @@
+# known-locations Specification
+
+## Purpose
+
+Defines named GPS places that activities can refer to: their storage and identity, lookup of a nearby place from coordinates, default naming, inclusion in export and import, and how they are picked and displayed.
+
+## Requirements
+
 ### Requirement: KnownLocation model stores named GPS places
 The system SHALL maintain a `KnownLocation` record with fields `Id` (int), `Name` (string), `Latitude` (double), and `Longitude` (double). Known locations SHALL be persisted in a dedicated IndexedDB store named `knownLocations` with an integer keyPath.
 
