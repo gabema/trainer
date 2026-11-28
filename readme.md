@@ -32,8 +32,10 @@ keeps its history across the update.
 Includes a graph of the number of activities by activity type.
 
 Has three buttons including:
-1. Import Activities
-1. Export Activities
+1. Import Activities, which restores a JSON backup.
+1. Export Activities, which offers two files:
+    1. JSON, a full backup that Import can restore.
+    1. CSV, one row per activity for Google Sheets or Excel. Activities of private activity types are left out unless "Include private activity types" is ticked. The CSV cannot be imported back.
 1. Add new Activity, which opens the [Adding / Editing Activity Entries](#adding--editing-activity-entries) screen and add a new activity.
 
 In the Grid of activities, clicking on a row will open that activity in the [Adding / Editing Activity Entries](#adding--editing-activity-entries) screen and allow for updating.

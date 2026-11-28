@@ -11,4 +11,5 @@ pub mod activity_type;
 pub mod export_import;
 pub mod goal;
 pub mod known_location;
+pub mod spreadsheet_export;
 pub mod week_fill;
