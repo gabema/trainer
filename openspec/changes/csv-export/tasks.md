@@ -1,0 +1,29 @@
+# Tasks
+
+## 1. CSV formatting in trainer-core
+
+- [ ] 1.1 Create `trainer-core/src/services/spreadsheet_export.rs` and register it in `services/mod.rs`. Give it a module doc comment saying the CSV is one-way and why: it drops ids, coordinates, goals, and the three notes states. Add the field writer: put a `'` in front of text values that start with `=`, `+`, `-` or `@`, then RFC 4180 quoting for `,`, `"`, CR and LF, with embedded quotes doubled. Verify with unit tests covering each quoting trigger, doubled quotes, each guard character, guarding before quoting (`=HYPERLINK("x")` becomes `"'=HYPERLINK(""x"")"`), `Morning run` left untouched, and accented and emoji text passing through unchanged. `cargo test -p trainer-core spreadsheet_export` passes
+- [ ] 1.2 Add the `h:mm:ss` duration formatter, with hours unpadded and not wrapped at 24. Verify with unit tests: 1805 gives `0:30:05`, 90000 gives `25:00:00`, and `None`, `0` and negative values give an empty field
+- [ ] 1.3 Build one row per activity: `Date` and `Time` from `when.naive()`; `Amount` via `helpers::amount::format`, taking decimal places as 0 when the type is unknown; `Activity Type` and `Unit` from the type; `Location` from the known location's name; `Notes`. A missing or dangling type or location gives an empty field. Verify with unit tests matching the spec's scenarios: `2026-01-01T08:56:44-08` becomes `2026-01-01` and `08:56:44`; 125 at 2 places becomes `1.25`; 15 at 0 places becomes `15`; names resolve to `Alpha`/`oz`/`Gym`; a dangling location is empty but the rest of the row is complete; absent and empty notes are both empty
+- [ ] 1.4 Assemble the document as a pure function of activities, types, locations and `include_private`. It starts with a `\u{FEFF}` byte-order mark, then the header row, with `,Private` appended only when `include_private` is set. Every row ends in CRLF, the last included. Rows are sorted by `when.naive()`, then `id`. Activities of a type that exists and is private are excluded unless included; an unknown type counts as not private. `Private` is written as `TRUE`/`FALSE`. Verify with unit tests: an empty profile gives the byte-order mark plus the header only; the default and private headers match the spec exactly; a private activity is excluded by default and included with `TRUE` when opted in; out-of-order input comes out chronological; and the output starts with bytes `EF BB BF`
+
+## 2. Loading from storage
+
+- [ ] 2.1 Add the async wrapper that loads activity types, all activities, and known locations from `WeekBucketed` storage, the same way `ExportImportService::export` does, then calls the pure function. Verify with a test that imports `tests/fixtures/export.json` and checks the export without the fixture's file changing: 527 rows with private types included, and 515 without (1 private type with 12 activities). Rows must be chronological in both cases
+- [ ] 2.2 Add a test that feeds a CSV produced by the wrapper into `ExportImportService::import` and asserts that it fails with `Invalid import data format` and leaves the store snapshot unchanged. This covers the "CSV is never imported" requirement. Then confirm the existing JSON export tests still pass untouched, and that `cargo clippy -p trainer-core -- -D warnings` and `cargo fmt --check` are clean
+
+## 3. Export dialog on the home screen
+
+- [ ] 3.1 In `trainer-web/src/views/home.rs`, change the Export button to open an export dialog. Build it with the delete confirmation's pattern from `activity_card.rs` (signal, backdrop, Bootstrap `card`), and put any new styling in `app.css`. The dialog has a JSON/CSV format choice described as "full backup, re-importable" and "for Sheets / Excel", an "Include private activity types" checkbox shown only while CSV is chosen and reset to unchecked every time the dialog opens, and Cancel and Download buttons. Verify in the browser preview: Export opens the dialog without downloading anything; Cancel and a backdrop click both close it without a download; the checkbox appears only for CSV; and reopening after a checked export shows it unchecked
+- [ ] 3.2 Wire Download. The JSON choice calls the existing `export()` with its body unchanged. The CSV choice calls a new `export_csv(include_private)` that saves through `download::save_text` as `trainer-export-YYYYMMDD-HHMMSS.csv` (local time) with MIME type `text/csv;charset=utf-8`, reporting success or failure through the existing `Status` alert. Verify in the browser preview with the fixture profile imported: JSON downloads the same file as before, CSV downloads under the expected name, and the success alert names the file. `cargo clippy --target wasm32-unknown-unknown -p trainer-web -- -D warnings` is clean
+- [ ] 3.3 Update `readme.md`'s Main Screen section so Export says it offers a JSON backup, which import accepts, or a CSV for spreadsheets, with private activity types left out unless chosen. Verify the README renders with the updated wording
+
+## 4. Integration checks
+
+- [ ] 4.1 Open a CSV exported from the fixture profile, with notes added by hand for a comma, a quote, a line break, an emoji and a leading `=`, in Google Sheets and in Excel (or LibreOffice Calc where Excel is unavailable). Verify that `Date` reads as a date, `Duration` reads as a time value that `SUM` totals, `Amount` reads as a number, the emoji and accents are intact, the multi-line note stays in one cell, and the `=` note shows as text instead of being evaluated
+- [ ] 4.2 Run both test tiers, `cargo test -p trainer-core` and `cargo test --target wasm32-unknown-unknown -p trainer-web`, and `cargo fmt --check` and `cargo clippy -- -D warnings` on the host and wasm32 targets. Verify all pass, and that `git status` shows no change under `trainer-rs/tests/fixtures/`
+
+## Workflow follow-up
+
+- Close issue #95 when the change merges.
+- Archive the change once implementation is merged, so `spreadsheet-export` becomes a main spec.
