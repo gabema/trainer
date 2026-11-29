@@ -19,6 +19,15 @@
 //! anything a user bookmarks. `?date=` and `?search=` on /activities are
 //! unchanged, and those are the two that Calendar links to.
 
+// The `NotFound` catch-all is a `Vec<String>`, which dioxus-router parses with
+// `Err = Infallible`, and the `Routable` expansion still wraps that error in a
+// `NotFoundParseError` variant. Rust 1.100 reports building a value from an
+// uninhabited one as an unreachable call, failing CI's `-D warnings`. The
+// derive emits its impls beside the enum rather than inside it, so an `allow`
+// on the enum does not reach them; it has to be module-wide. 0.7.10 is the
+// newest dioxus-router-macro on the 0.7 line.
+#![allow(unreachable_code)]
+
 use crate::views::layout::MainLayout;
 use dioxus::prelude::*;
 
