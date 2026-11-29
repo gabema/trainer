@@ -69,7 +69,7 @@ pub fn TopNavBar() -> Element {
 #[component]
 pub fn AppVersionFooter() -> Element {
     rsx! {
-        footer { class: "text-muted small text-center py-2", "{VERSION}" }
+        footer { class: "text-muted small text-center py-2", {VERSION} }
     }
 }
 

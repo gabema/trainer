@@ -1,3 +1,11 @@
+# active-activities Specification
+
+## Purpose
+
+Lets users time an activity live with a Start/Stop control, see running activities on the Home page, finish them to record their duration, and receive browser notifications while they run, without that in-progress state ever entering an export.
+
+## Requirements
+
 ### Requirement: Duration field has a Start/Stop toggle button
 The activity form SHALL display the Duration input inside a Bootstrap input-group with a toggle button appended at the right end. The button SHALL show a timer icon and the caption **Start** when the activity is not active. Clicking **Start** SHALL validate the form, save the activity, and register it as active with the current UTC timestamp. While active, the button SHALL show a timer icon and the caption **Stop**. Clicking **Stop** SHALL compute elapsed time in compact `M:SS` format (e.g. `2:45`, `0:30`), write it to the Duration field, save the updated activity, and unregister it from the active set. The form SHALL remain open after both Start and Stop actions.
 

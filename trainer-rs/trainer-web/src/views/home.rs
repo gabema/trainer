@@ -26,6 +26,7 @@ use trainer_core::services::activity_type::ActivityTypeService;
 use trainer_core::services::export_import::ExportImportService;
 use trainer_core::services::goal::chart_series;
 use trainer_core::services::known_location::KnownLocationService;
+use trainer_core::services::spreadsheet_export::SpreadsheetExportService;
 
 /// `InputFile`'s `maxAllowedSize` in the C#.
 const MAX_IMPORT_BYTES: u64 = 10 * 1024 * 1024;
@@ -67,6 +68,15 @@ async fn load_home_data() -> HomeData {
     }
 }
 
+/// The two files the export dialog can produce.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum ExportFormat {
+    /// The full backup, and the only format import accepts.
+    Json,
+    /// A one-way flat table for spreadsheet applications.
+    Csv,
+}
+
 /// The result of an import or export, shown in place of the `alert()` calls the
 /// C# made through `IJSRuntime`.
 #[derive(Clone, PartialEq)]
@@ -80,6 +90,9 @@ pub fn Home() -> Element {
     let mut reload = use_signal(|| 0u32);
     let mut selected_duration = use_signal(|| DurationOption::Week);
     let mut status = use_signal(|| None::<Status>);
+    let mut show_export_dialog = use_signal(|| false);
+    let mut export_format = use_signal(|| ExportFormat::Csv);
+    let mut include_private = use_signal(|| false);
     let navigator = use_navigator();
 
     let data = use_resource(move || {
@@ -135,7 +148,7 @@ pub fn Home() -> Element {
                                             checked: duration == option,
                                             onchange: move |_| selected_duration.set(option),
                                         }
-                                        label { class: "btn btn-outline-primary", r#for: id, "{label}" }
+                                        label { class: "btn btn-outline-primary", r#for: id, {label} }
                                     }
                                 }
                             }
@@ -176,8 +189,14 @@ pub fn Home() -> Element {
                                 button {
                                     class: "icon-button",
                                     title: "Export Activities",
-                                    onclick: move |_| async move {
-                                        status.set(Some(export().await));
+                                    onclick: move |_| {
+                                        // Both choices reset on every open. The
+                                        // private option in particular is never
+                                        // remembered, so private data only leaves
+                                        // the app on a deliberate click.
+                                        export_format.set(ExportFormat::Csv);
+                                        include_private.set(false);
+                                        show_export_dialog.set(true);
                                     },
                                     ExportIcon {}
                                 }
@@ -235,6 +254,89 @@ pub fn Home() -> Element {
             },
         }
 
+        if show_export_dialog() {
+            div {
+                class: "export-dialog-backdrop",
+                onclick: move |_| show_export_dialog.set(false),
+            }
+            div {
+                class: "export-dialog",
+                role: "dialog",
+                "aria-modal": "true",
+                "aria-labelledby": "export-dialog-title",
+                div { class: "card",
+                    div { class: "card-header",
+                        h5 { class: "mb-0", id: "export-dialog-title", "Export activities" }
+                    }
+                    div { class: "card-body",
+                        div { class: "form-check",
+                            input {
+                                class: "form-check-input",
+                                r#type: "radio",
+                                name: "export-format",
+                                id: "export-format-json",
+                                checked: export_format() == ExportFormat::Json,
+                                onchange: move |_| export_format.set(ExportFormat::Json),
+                            }
+                            label { class: "form-check-label", r#for: "export-format-json",
+                                "JSON "
+                                span { class: "text-muted", "- full backup, re-importable" }
+                            }
+                        }
+                        div { class: "form-check",
+                            input {
+                                class: "form-check-input",
+                                r#type: "radio",
+                                name: "export-format",
+                                id: "export-format-csv",
+                                checked: export_format() == ExportFormat::Csv,
+                                onchange: move |_| export_format.set(ExportFormat::Csv),
+                            }
+                            label { class: "form-check-label", r#for: "export-format-csv",
+                                "CSV "
+                                span { class: "text-muted", "- for Sheets / Excel" }
+                            }
+                        }
+                        // JSON is a backup and always carries everything, so the
+                        // option exists only for CSV.
+                        if export_format() == ExportFormat::Csv {
+                            div { class: "form-check mt-3",
+                                input {
+                                    class: "form-check-input",
+                                    r#type: "checkbox",
+                                    id: "export-include-private",
+                                    checked: include_private(),
+                                    onchange: move |event| include_private.set(event.checked()),
+                                }
+                                label { class: "form-check-label", r#for: "export-include-private",
+                                    "Include private activity types"
+                                }
+                            }
+                        }
+                    }
+                    div { class: "card-footer d-flex justify-content-end gap-2",
+                        button {
+                            class: "btn btn-secondary",
+                            onclick: move |_| show_export_dialog.set(false),
+                            "Cancel"
+                        }
+                        button {
+                            class: "btn btn-primary",
+                            onclick: move |_| async move {
+                                show_export_dialog.set(false);
+                                let outcome = match export_format() {
+                                    ExportFormat::Json => export().await,
+                                    ExportFormat::Csv => export_csv(include_private()).await,
+                                };
+                                status.set(Some(outcome));
+                            },
+                            "Download"
+                        }
+                    }
+                }
+            }
+        }
+
         crate::views::layout::AppVersionFooter {}
     }
 }
@@ -266,6 +368,37 @@ async fn export() -> Status {
                 now_local().format("%Y%m%d-%H%M%S")
             );
             match crate::download::save_text(&file_name, &json, "application/json") {
+                Ok(()) => Status {
+                    ok: true,
+                    message: format!("Exported to {file_name}."),
+                },
+                Err(error) => Status {
+                    ok: false,
+                    message: format!("Export failed: {error:?}"),
+                },
+            }
+        }
+        Err(error) => Status {
+            ok: false,
+            message: format!("Export failed: {error}"),
+        },
+    }
+}
+
+/// Saves the spreadsheet export, named as the JSON one is but with a `.csv`
+/// extension.
+///
+/// Deliberately a sibling of [`export`] rather than a parameter on it, so the
+/// JSON path stays exactly as it was.
+async fn export_csv(include_private: bool) -> Status {
+    let store = storage();
+    match SpreadsheetExportService::new(&store)
+        .export(include_private)
+        .await
+    {
+        Ok(csv) => {
+            let file_name = format!("trainer-export-{}.csv", now_local().format("%Y%m%d-%H%M%S"));
+            match crate::download::save_text(&file_name, &csv, "text/csv;charset=utf-8") {
                 Ok(()) => Status {
                     ok: true,
                     message: format!("Exported to {file_name}."),

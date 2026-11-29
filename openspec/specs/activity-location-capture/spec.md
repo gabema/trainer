@@ -1,3 +1,11 @@
+# activity-location-capture Specification
+
+## Purpose
+
+Lets an activity reference an optional known location, chosen from a picker or resolved from a GPS capture, while keeping raw coordinates out of activity records and exports.
+
+## Requirements
+
 ### Requirement: Activity stores optional known location reference
 The `Activity` model SHALL include an optional `KnownLocationId` (nullable int) field. `KnownLocationId` SHALL default to `null` and SHALL NOT be required for saving an activity. The `Activity` model SHALL NOT contain `Latitude` or `Longitude` fields; coordinates are owned exclusively by the `KnownLocation` record.
 

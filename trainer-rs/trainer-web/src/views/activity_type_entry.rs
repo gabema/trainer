@@ -104,7 +104,7 @@ fn ActivityTypeForm(id: Option<i32>, return_to: Option<i32>) -> Element {
 
     rsx! {
         div { class: "header-area",
-            h1 { class: "mb-0", "{title}" }
+            h1 { class: "mb-0", {title} }
         }
 
         div { class: "container mt-4",
@@ -139,7 +139,7 @@ fn ActivityTypeForm(id: Option<i32>, return_to: Option<i32>) -> Element {
                                 r#type: "button",
                                 class: if current.net_benefit == benefit { "btn {selected}" } else { "btn {unselected}" },
                                 onclick: move |_| activity_type.write().net_benefit = benefit,
-                                "{label}"
+                                {label}
                             }
                         }
                     }

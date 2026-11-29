@@ -77,7 +77,7 @@ pub fn DecimalAmountInput(
         input {
             r#type: "text",
             inputmode: "numeric",
-            class: "{class}",
+            class,
             // Shown when the field is empty so the precision stays visible.
             placeholder: amount::format(0, decimal_places),
             disabled,

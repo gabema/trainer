@@ -1,3 +1,11 @@
+# neutral-benefit Specification
+
+## Purpose
+
+Adds Neutral as the default net benefit classification alongside Positive and Negative, shown in activity lists but left out of the Home goal chart.
+
+## Requirements
+
 ### Requirement: Neutral is the default net benefit classification
 `NetBenefit.Neutral` (integer value `0`, renamed from `None`) SHALL be the default value for all activity types. No activity type SHALL ever be in an "unset" state — Neutral is a valid, intentional classification meaning the activity is neither beneficial nor harmful.
 

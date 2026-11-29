@@ -1,3 +1,11 @@
+# activity-duration Specification
+
+## Purpose
+
+Defines how an activity's optional duration is entered, as plain minutes or M:SS, and how it is shown compactly in activity summaries.
+
+## Requirements
+
 ### Requirement: Duration input accepts plain minutes or M:SS
 The activity Duration field SHALL accept either a whole number of minutes (e.g. `20`) or a colon-separated `M:SS` value (e.g. `5:30`). For sub-minute durations the user SHALL be able to enter `0:30` (zero minutes, thirty seconds); the field SHALL NOT require zero-padded minutes such as `000:30`. Minutes SHALL be in the range 0–999 and seconds in the range 0–59. An empty Duration field SHALL be treated as no duration.
 

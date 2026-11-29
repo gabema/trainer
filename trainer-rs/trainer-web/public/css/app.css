@@ -366,7 +366,8 @@ code {
 }
 
 /* Activity card overlay styling */
-.activity-card-overlay-backdrop {
+.activity-card-overlay-backdrop,
+.export-dialog-backdrop {
     position: fixed;
     top: 0;
     left: 0;
@@ -428,7 +429,8 @@ code {
     flex-shrink: 0;
 }
 
-.activity-card-delete-confirmation {
+.activity-card-delete-confirmation,
+.export-dialog {
     position: fixed;
     top: 50%;
     left: 50%;

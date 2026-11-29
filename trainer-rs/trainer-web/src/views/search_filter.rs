@@ -21,8 +21,8 @@ pub fn SearchFilter(
         input {
             r#type: "text",
             class: "form-control",
-            value: "{value}",
-            placeholder: "{placeholder}",
+            value,
+            placeholder,
             oninput: move |event| on_change.call(event.value()),
         }
     }

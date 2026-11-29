@@ -111,8 +111,8 @@ pub fn ActiveActivities() -> Element {
                                             key: "{activity_id}",
                                             class: "list-group-item d-flex justify-content-between align-items-center",
                                             span {
-                                                strong { "{name}" }
-                                                span { class: "ms-2 text-muted font-monospace", "{elapsed}" }
+                                                strong { {name} }
+                                                span { class: "ms-2 text-muted font-monospace", {elapsed} }
                                             }
                                             button {
                                                 class: "btn btn-sm btn-success",

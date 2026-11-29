@@ -1,3 +1,11 @@
+# fractional-activity-amounts Specification
+
+## Purpose
+
+Lets activity types record fractional amounts by storing them as integers scaled by the type's decimal places, displaying and entering them as decimals, and warning before a precision change reinterprets existing activities.
+
+## Requirements
+
 ### Requirement: Activity types define decimal precision
 An `ActivityType` SHALL carry a decimal-precision setting that determines how many decimal places its amounts are displayed and entered with. The value MUST default to `0` and MUST be constrained to the range `0` through `3` inclusive.
 

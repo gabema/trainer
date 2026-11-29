@@ -265,7 +265,7 @@ fn ActivityForm(id: Option<i32>, duplicate_from: Option<i32>) -> Element {
                             input {
                                 r#type: "date",
                                 class: "form-control",
-                                value: "{when_date}",
+                                value: when_date,
                                 // Blazor's InputDate<DateTime> parsed the field
                                 // with "yyyy-MM-dd" and assigned the result
                                 // whole, so picking a date reset the time to
@@ -288,7 +288,7 @@ fn ActivityForm(id: Option<i32>, duplicate_from: Option<i32>) -> Element {
                             input {
                                 r#type: "time",
                                 class: "form-control",
-                                value: "{when_time}",
+                                value: when_time,
                                 onchange: move |event| {
                                     // `TimeSpan.TryParse` accepted "HH:mm" and
                                     // "HH:mm:ss"; the field emits the former.
@@ -386,7 +386,7 @@ fn ActivityForm(id: Option<i32>, duplicate_from: Option<i32>) -> Element {
                         " for 5 minutes 30 seconds)."
                     }
                     if let Some(error) = duration_error() {
-                        div { class: "text-danger small", "{error}" }
+                        div { class: "text-danger small", {error} }
                     }
                 }
 
@@ -456,7 +456,7 @@ fn ActivityForm(id: Option<i32>, duplicate_from: Option<i32>) -> Element {
                         }
                     }
                     if let Some(error) = location_error() {
-                        div { class: "text-danger small mt-1", "{error}" }
+                        div { class: "text-danger small mt-1", {error} }
                     }
                 }
 
