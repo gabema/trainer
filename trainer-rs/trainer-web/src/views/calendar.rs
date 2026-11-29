@@ -413,7 +413,7 @@ pub fn Calendar(search: Option<String>) -> Element {
                                                             if matches!(weekday, Weekday::Sat | Weekday::Sun) { classes.push_str(" weekend"); }
                                                             if !summary.is_empty() { classes.push_str(" has-activities"); }
                                                             rsx! {
-                                                                div { class: "{classes}",
+                                                                div { class: classes,
                                                                     div { class: "day-number", "{day}" }
                                                                     if !summary.is_empty() {
                                                                         div { class: "day-activities",
@@ -431,7 +431,7 @@ pub fn Calendar(search: Option<String>) -> Element {
                                                                                                     search: Some(page.type_name(type_id)),
                                                                                                 });
                                                                                             },
-                                                                                            span { class: "activity-name", "{name}" }
+                                                                                            span { class: "activity-name", {name.as_str()} }
                                                                                         }
                                                                                     }
                                                                                 }

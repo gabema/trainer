@@ -56,15 +56,15 @@ pub fn ActivityCard(
             },
 
             div { class: "card-header d-flex justify-content-between align-items-center",
-                span { class: "fw-semibold", "{type_name}" }
-                span { class: "text-muted small", "{when}" }
+                span { class: "fw-semibold", {type_name} }
+                span { class: "text-muted small", {when} }
             }
             div { class: "card-body",
                 div { class: "mb-2",
-                    strong { "{amount}" }
+                    strong { {amount} }
                 }
                 if let Some(notes) = notes {
-                    div { class: "activity-notes", "{notes}" }
+                    div { class: "activity-notes", {notes} }
                 }
             }
 

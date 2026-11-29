@@ -148,7 +148,7 @@ pub fn Home() -> Element {
                                             checked: duration == option,
                                             onchange: move |_| selected_duration.set(option),
                                         }
-                                        label { class: "btn btn-outline-primary", r#for: id, "{label}" }
+                                        label { class: "btn btn-outline-primary", r#for: id, {label} }
                                     }
                                 }
                             }

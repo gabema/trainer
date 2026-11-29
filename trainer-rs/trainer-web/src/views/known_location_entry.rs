@@ -72,7 +72,7 @@ fn KnownLocationForm(id: Option<i32>, return_to: Option<i32>) -> Element {
 
     rsx! {
         div { class: "header-area",
-            h1 { class: "mb-0", "{title}" }
+            h1 { class: "mb-0", {title} }
         }
 
         div { class: "container mt-4",
@@ -159,7 +159,7 @@ fn KnownLocationForm(id: Option<i32>, return_to: Option<i32>) -> Element {
                         }
                     }
                     if let Some(error) = location_error() {
-                        div { class: "text-danger small mt-1", "{error}" }
+                        div { class: "text-danger small mt-1", {error} }
                     }
                 }
 
